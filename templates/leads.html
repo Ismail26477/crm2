@@ -1,0 +1,451 @@
+
+{% extends 'index.html' %}
+{% block title %}Leads Management - CRM Pro{% endblock %}
+{% block content %}
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/leads.css') }}"></head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="header-top">
+                <h1>Leads Management</h1>
+                <p>Manage and track all your leads in one place</p>
+            </div>
+            <div class="header-actions">
+                <div class="view-toggles">
+                    <button id="listViewBtn" class="view-btn active" onclick="toggleView('list')" title="List View">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                        </svg>
+                    </button>
+                    <button id="gridViewBtn" class="view-btn" onclick="toggleView('grid')" title="Grid View">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                    </button>
+                </div>
+                <button class="btn btn-primary" onclick="openAddLeadModal()" title="Add a new lead">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add New Lead
+                </button>
+                <button class="btn btn-secondary" onclick="openImportModal()" title="Import leads from Excel/CSV">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Import Excel
+                </button>
+                <button class="btn btn-secondary" onclick="exportLeads()" title="Export leads to CSV">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 3 12 8 17 3"></polyline>
+                        <line x1="12" y1="8" x2="12" y2="21"></line>
+                    </svg>
+                    Export
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #ebc3f5;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Leads</div>
+                    <div class="stat-value" id="totalLeads">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #fcd3b3;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="1"></circle>
+                        <circle cx="19" cy="12" r="1"></circle>
+                        <circle cx="5" cy="12" r="1"></circle>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">New Today</div>
+                    <div class="stat-value" id="newToday">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #b3e5fc;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 17"></polyline>
+                        <polyline points="17 6 23 6 23 12"></polyline>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Hot Leads</div>
+                    <div class="stat-value" id="hotLeads">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #b3f1b3;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Value</div>
+                    <div class="stat-value" id="totalValue">₹0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="search-section">
+            <div class="search-bar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="searchInput" placeholder="Search leads by name, company, or contact..." onkeyup="filterLeads()">
+            </div>
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="filterStage">Stage:</label>
+                    <select id="filterStage" onchange="filterLeads()">
+                        <option value="">All Stages</option>
+                        <option value="New Lead">New Lead</option>
+                        <option value="Qualified">Qualified</option>
+                        <option value="Proposal">Proposal</option>
+                        <option value="Negotiation">Negotiation</option>
+                        <option value="Closed Won">Closed Won</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterSource">Source:</label>
+                    <select id="filterSource" onchange="filterLeads()">
+                        <option value="">All Sources</option>
+                        <option value="Website Form">Website Form</option>
+                        <option value="Google Ads">Google Ads</option>
+                        <option value="Referral">Referral</option>
+                        <option value="Direct Call">Direct Call</option>
+                        <option value="Manual Entry">Manual Entry</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterPriority">Priority:</label>
+                    <select id="filterPriority" onchange="filterLeads()">
+                        <option value="">All Priorities</option>
+                        <option value="Hot">Hot</option>
+                        <option value="Warm">Warm</option>
+                        <option value="Cold">Cold</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterCaller">Assigned Caller:</label>
+                    <select id="filterCaller" onchange="filterLeads()">
+                        <option value="">All Callers</option>
+                    </select>
+                </div>
+                <button class="btn btn-text" onclick="clearFilters()" title="Clear all filters">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    Clear
+                </button>
+            </div>
+        </div>
+
+        <!-- Bulk Delete Button -->
+        <div id="bulkDeleteBtn" class="bulk-delete-btn" style="display: none;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Delete Selected (0)</span>
+            <span class="spacer"></span>
+            <button onclick="bulkDeleteLeads()" style="background: #ef4444; border: none; padding: 0.5rem 1rem; color: white; border-radius: 0.375rem; cursor: pointer; font-weight: 500;">
+                Confirm Delete
+            </button>
+        </div>
+
+        <!-- List View -->
+        <div id="listView" style="display: block;">
+            <div class="table-container">
+                <table class="leads-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;">
+                                <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                            </th>
+                            <th onclick="sortTable('name')">
+                                NAME
+                                <svg class="sort-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m7 15 5 5 5-5"></path>
+                                    <path d="m7 9 5-5 5 5"></path>
+                                </svg>
+                            </th>
+                            <th onclick="sortTable('phone')">
+                                NUMBER
+                                <svg class="sort-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m7 15 5 5 5-5"></path>
+                                    <path d="m7 9 5-5 5 5"></path>
+                                </svg>
+                            </th>
+                            <th onclick="sortTable('email')">
+                                EMAIL
+                                <svg class="sort-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m7 15 5 5 5-5"></path>
+                                    <path d="m7 9 5-5 5 5"></path>
+                                </svg>
+                            </th>
+                            <!-- Replaced CITY column header with ASSIGNED CALLER header -->
+                            <th onclick="sortTable('assignedCallerName')">
+                                ASSIGNED CALLER
+                                <svg class="sort-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m7 15 5 5 5-5"></path>
+                                    <path d="m7 9 5-5 5 5"></path>
+                                </svg>
+                            </th>
+                            <th onclick="sortTable('value')">
+                                VALUE
+                                <svg class="sort-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m7 15 5 5 5-5"></path>
+                                    <path d="m7 9 5-5 5 5"></path>
+                                </svg>
+                            </th>
+                            <th>SOURCE</th>
+                            <th>STAGE</th>
+                            <th>PRIORITY</th>
+                            <th>CALL/WHATSAPP</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadsTableBody">
+                        <!-- Leads will be rendered here -->
+                    </tbody>
+                </table>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                        <path d="M9 12h6m-6 4h6M5 20h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"></path>
+                    </svg>
+                    <p>No leads found. Try adjusting your filters or add a new lead.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid View -->
+        <div id="gridView" style="display: none;"></div>
+    </div>
+
+    <!-- Add/Edit Lead Modal -->
+    <div id="leadModal" class="modal">
+        <div class="modal-content" style="width: 500px;">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Lead</h2>
+                <button class="modal-close" onclick="closeLeadModal()">✕</button>
+            </div>
+            <form id="leadForm" onsubmit="saveLead(event)">
+                <input type="hidden" id="leadId">
+                <div class="form-group">
+                    <label for="leadName">Name *</label>
+                    <input type="text" id="leadName" required placeholder="Enter lead name">
+                </div>
+                <div class="form-group">
+                    <label for="leadPhone">Phone *</label>
+                    <input type="tel" id="leadPhone" required placeholder="Enter phone number">
+                </div>
+                <div class="form-group">
+                    <label for="leadEmail">Email</label>
+                    <input type="email" id="leadEmail" placeholder="Enter email address">
+                </div>
+                <div class="form-group">
+                    <label for="leadCity">City</label>
+                    <input type="text" id="leadCity" placeholder="Enter city">
+                </div>
+                <div class="form-group">
+                    <label for="leadValue">Value</label>
+                    <input type="number" id="leadValue" placeholder="Enter value" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="leadSource">Source</label>
+                    <select id="leadSource">
+                        <option value="Manual Entry">Manual Entry</option>
+                        <option value="Website Form">Website Form</option>
+                        <option value="Google Ads">Google Ads</option>
+                        <option value="Referral">Referral</option>
+                        <option value="Direct Call">Direct Call</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="leadStage">Stage</label>
+                    <select id="leadStage">
+                        <option value="New Lead">New Lead</option>
+                        <option value="Qualified">Qualified</option>
+                        <option value="Proposal">Proposal</option>
+                        <option value="Negotiation">Negotiation</option>
+                        <option value="Closed Won">Closed Won</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="leadPriority">Priority</label>
+                    <select id="leadPriority">
+                        <option value="Warm">Warm</option>
+                        <option value="Hot">Hot</option>
+                        <option value="Cold">Cold</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="leadAssignedCaller">Assign Caller</label>
+                    <select id="leadAssignedCaller">
+                        <option value="">-- Not Assigned --</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeLeadModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lead Details Modal -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content" style="width: 600px;">
+            <div class="modal-header">
+                <h2 id="detailsTitle">Lead Details</h2>
+                <button class="modal-close" onclick="closeDetailsModal()">✕</button>
+            </div>
+            <div class="details-content">
+                <div class="details-header">
+                    <div>
+                        <h3 id="detailContact">Contact Name</h3>
+                        <div class="detail-badge" id="detailsStage">Stage</div>
+                    </div>
+                </div>
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>Company/City</label>
+                        <p id="detailCompany">-</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Job Title</label>
+                        <p id="detailJobTitle">-</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Industry</label>
+                        <p id="detailIndustry">-</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Email</label>
+                        <p id="detailEmail">-</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Phone</label>
+                        <p id="detailPhone">-</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Website</label>
+                        <p id="detailWebsite">-</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>LinkedIn</label>
+                        <p id="detailLinkedin">-</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Deal Value</label>
+                        <p id="detailValue">₹0</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Stage</label>
+                        <p id="detailStage">-</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Source</label>
+                        <p id="detailSource">-</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Priority</label>
+                        <p id="detailPriority">-</p>
+                    </div>
+                    <!-- Added Assigned Caller detail field -->
+                    <div class="detail-item">
+                        <label>Assigned Caller</label>
+                        <p id="detailAssignedCaller">Not Assigned</p>
+                    </div>
+                    <div class="detail-item full-width">
+                        <label>Notes</label>
+                        <p id="detailNotes">No notes available</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDetailsModal()">Close</button>
+                <button class="btn btn-primary" onclick="editCurrentLead()">Edit</button>
+                <button class="btn btn-danger" onclick="deleteLead()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div id="importModal" class="modal">
+        <div class="modal-content" style="width: 700px;">
+            <div class="modal-header">
+                <h2>Import Leads from Excel/CSV</h2>
+                <button class="modal-close" onclick="closeImportModal()">✕</button>
+            </div>
+            <div class="import-content">
+                <div class="upload-zone" id="uploadZone" ondrop="handleFileDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <p>Drag and drop your file here or <label style="cursor: pointer; color: #3b82f6; text-decoration: underline;">browse
+                        <input type="file" id="excelFileInput" style="display: none;" onchange="handleFileSelect(event)" accept=".csv,.xlsx,.xls">
+                    </label></p>
+                    <small>Supported formats: CSV, XLSX, XLS</small>
+                </div>
+                <button type="button" class="btn btn-text" onclick="downloadTemplate()" style="margin-top: 1rem;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 3 12 8 17 3"></polyline>
+                        <line x1="12" y1="8" x2="12" y2="21"></line>
+                    </svg>
+                    Download Template
+                </button>
+                <div id="importPreview" style="display: none; margin-top: 1.5rem;">
+                    <h3>Preview (<span id="previewCount">0</span> leads)</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="import-preview-table">
+                            <thead id="previewTableHead"></thead>
+                            <tbody id="previewTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeImportModal()">Cancel</button>
+                <button id="importConfirmBtn" type="button" class="btn btn-primary" onclick="confirmImport()" style="display: none;">Import Leads</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/leads.js') }}"></script>
+
+{% endblock %}
